@@ -68,6 +68,8 @@
     background:linear-gradient(140deg,#1d2333,#12161f);
     border:1px solid #1d2230;padding:0;cursor:zoom-in;
   }
+  .shot.wide{grid-column:span 2;aspect-ratio:3/2}
+  @media (max-width:560px){.shot.wide{grid-column:span 2}}
   .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
   .shot:hover img{transform:scale(1.04)}
   .shot span{
@@ -217,12 +219,13 @@
 
 <script>
   // 例图
-  const SHOTS = Array.from({length: 12}, (_, i) => 'images/web/' + String(i + 1).padStart(2, '0') + '.jpg');
+  const SHOTS = Array.from({length: 21}, (_, i) => 'images/web/' + String(i + 1).padStart(2, '0') + '.jpg');
   const THUMBS = SHOTS.map(p => p.replace('images/web/', 'images/thumb/'));
+  const WIDE = new Set([15, 18, 20]); // 横构图占两格
   const gallery = document.getElementById('gallery');
   THUMBS.forEach((src, i) => {
     const d = document.createElement('button');
-    d.className = 'shot';
+    d.className = 'shot' + (WIDE.has(i + 1) ? ' wide' : '');
     d.type = 'button';
     const img = new Image();
     img.src = src;
