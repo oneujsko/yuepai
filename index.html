@@ -198,6 +198,12 @@
     .share{flex-direction:column-reverse;align-items:stretch}
     .qr-mini{flex:none;margin:0 auto}
   }
+  /* 标签 */
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tags span{
+    font-size:12px;color:#9fb0cc;background:#151b28;border:1px solid #232c40;
+    border-radius:999px;padding:5px 11px;
+  }
   .toast{
     position:fixed;left:50%;bottom:38px;transform:translate(-50%,14px);
     background:#e9ecf3;color:#11141c;font-size:13px;padding:9px 16px;border-radius:999px;
@@ -250,6 +256,17 @@
     <div class="sec-head"><i class="bar"></i><h2>例图</h2></div>
     <div class="gallery" id="gallery"></div>
     <p class="hint">左右滑动或直接点开看大图；成片默认允许摄影师宣发，介意的请提前说明。</p>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><i class="bar"></i><h2>关于我</h2></div>
+    <div class="card">
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.8">不是只会拍照的人。会弹点吉他，很菜；常听迈克尔·杰克逊和陶喆；爱拍尼龙佬；空了打 LOLM、钢铁雄心四。常驻济源、洛阳。</p>
+      <div class="tags">
+        <span>吉他（很菜）</span><span>MJ</span><span>陶喆</span><span>尼龙佬</span><span>LOLM</span><span>钢铁雄心四</span><span>济源 / 洛阳</span>
+      </div>
+      <p class="hint" style="margin:14px 0 0">不约照片也欢迎一起玩，聊音乐、开黑都行。</p>
+    </div>
   </section>
 
   <section id="order">
