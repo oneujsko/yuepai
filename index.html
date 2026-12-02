@@ -304,11 +304,13 @@
       document.getElementById('ok').style.display = 'block';
       e.target.reset();
     } catch (err) {
-      // 本地文件直接打开时没有后端：退化成复制
+      // 静态页没有后端：把订单整理成一段文字，复制 + 给一个直接找我的入口
       const text = Object.entries(data).map(([k, v]) => k + '：' + v).join('\n');
       await navigator.clipboard.writeText(text).catch(() => {});
       const ok = document.getElementById('ok');
-      ok.textContent = '没连上后端，内容已复制，直接发我 QQ 也行。';
+      ok.innerHTML = '预约内容已经复制好了 → 点这里加我 QQ 直接粘给我：'
+        + '<a href="https://wpa.qq.com/msgrd?v=3&uin=3189213707&site=qq&menu=yes" '
+        + 'style="display:block;margin-top:8px;color:#7cc4ff;text-decoration:underline">打开 QQ 发给我</a>';
       ok.style.display = 'block';
     }
   });
