@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>摄影约拍 · cos场照 / 外景</title>
+<style>
+  :root{
+    --bg:#0b0d12;
+    --panel:#12151c;
+    --panel2:#171b24;
+    --line:#232838;
+    --text:#e9ecf3;
+    --muted:#8e97ab;
+    --accent:#7cc4ff;
+    --accent2:#8b7cff;
+    --warn:#ffd479;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2136 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+
+  /* hero */
+  .hero{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;padding:8px 0 22px}
+  .hero h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:.5px}
+  .hero .sub{color:var(--muted);font-size:15px}
+  .hero .cn{margin-top:12px;color:#cfd6e6;font-size:14px}
+  .avatar{
+    width:86px;height:86px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(160deg,#2a3450,#161a26);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:11px;color:var(--muted);text-align:center;padding:6px;
+  }
+
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .sec-head .bar{width:4px;height:18px;border-radius:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  .sec-head h2{font-size:17px;margin:0;font-weight:600;letter-spacing:.5px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px}
+
+  /* price */
+  .price-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px dashed #202533}
+  .price-row:last-child{border-bottom:0}
+  .price-row .name{font-size:15px}
+  .price-row .name small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .price-row .money{font-size:18px;font-weight:600;color:#fff;white-space:nowrap}
+  .price-row .money small{color:var(--muted);font-weight:400;font-size:12px}
+
+  /* info list */
+  .info{display:grid;gap:10px}
+  .info div{display:flex;gap:10px;font-size:14px}
+  .info b{color:var(--muted);font-weight:400;min-width:56px;flex:0 0 auto}
+  .info span{color:#dfe4ef}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  @media (max-width:560px){.gallery{grid-template-columns:repeat(3,1fr)}}
+  .shot{
+    position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;
+    background:linear-gradient(140deg,#1d2333,#12161f);
+    border:1px solid #1d2230;padding:0;cursor:zoom-in;
+  }
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+  .shot:hover img{transform:scale(1.04)}
+  .shot span{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#3c4560;font-size:12px;letter-spacing:2px;
+  }
+
+  /* lightbox */
+  .lightbox{
+    position:fixed;inset:0;z-index:50;display:none;
+    background:rgba(4,6,10,.94);backdrop-filter:blur(6px);
+    align-items:center;justify-content:center;
+  }
+  .lightbox.open{display:flex}
+  .lb-img{max-width:92vw;max-height:88vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb-close,.lb-prev,.lb-next{
+    position:absolute;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    color:#fff;border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lb-close{top:18px;right:18px;font-size:26px}
+  .lb-prev{left:14px;top:50%;transform:translateY(-50%)}
+  .lb-next{right:14px;top:50%;transform:translateY(-50%)}
+  .lb-count{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#8e97ab;font-size:13px}
+
+  /* form */
+  .form{display:grid;gap:12px}
+  .field{display:grid;gap:6px}
+  .field label{font-size:13px;color:var(--muted)}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:11px 12px;font:inherit;font-size:14px;outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#3a4a72;box-shadow:0 0 0 3px rgba(124,196,255,.08)}
+  .field textarea{min-height:88px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.row2{grid-template-columns:1fr}}
+  .hint{font-size:12px;color:var(--muted)}
+  button.primary{
+    width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(120deg,#7cc4ff,#8b7cff);color:#0b0d12;
+    font-size:15px;font-weight:700;letter-spacing:1px;
+  }
+  button.primary:active{transform:translateY(1px)}
+  .ok{display:none;margin-top:4px;font-size:13px;color:var(--warn)}
+
+  /* qr */
+  .qr{display:flex;gap:16px;flex-wrap:wrap}
+  .qr div{flex:1 1 140px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .qr .box{height:130px;border-radius:8px;background:#0f1219;border:1px dashed #2a3044;display:flex;align-items:center;justify-content:center;color:#3c4560;font-size:12px;margin-bottom:8px}
+  .qr p{margin:0;font-size:13px;color:var(--muted)}
+
+  /* notes */
+  .notes{counter-reset:n;display:grid;gap:10px}
+  .notes li{list-style:none;position:relative;padding-left:26px;font-size:14px;color:#cfd6e6}
+  .notes li::before{
+    counter-increment:n;content:counter(n);position:absolute;left:0;top:2px;
+    width:18px;height:18px;border-radius:50%;background:#1b2233;color:var(--accent);
+    font-size:11px;display:flex;align-items:center;justify-content:center;border:1px solid #2a3350;
+  }
+
+  .cta{
+    display:block;margin-top:26px;text-align:center;text-decoration:none;
+    padding:16px;border-radius:14px;background:linear-gradient(120deg,#1b2436,#151a26);
+    border:1px solid #2a3550;color:#fff;font-weight:600;letter-spacing:1px;
+  }
+  footer{margin-top:22px;text-align:center;color:#4c556e;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <h1>摄影约拍</h1>
+      <div class="sub">cos 场照 · 外景</div>
+      <div class="cn">定金预约 · 当天出图</div>
+    </div>
+    <div class="avatar" id="avatar">头像<br>位置</div>
+  </header>
+
+  <section>
+    <div class="sec-head"><i class="bar"></i><h2>价目</h2></div>
+    <div class="card">
+      <div class="price-row">
+        <div class="name">外景<small>定金为价格的 60%</small></div>
+        <div class="money">75 <small>元 / 小时</small></div>
+      </div>
+      <div class="price-row">
+        <div class="name">场照 · 四动作</div>
+        <div class="money">45 <small>元</small></div>
+      </div>
+      <div class="price-row">
+        <div class="name">场照 · 八动作</div>
+        <div class="money">70 <small>元</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><i class="bar"></i><h2>拍摄内容</h2></div>
+    <div class="card info">
+      <div><b>内容</b><span>cos 场照，带动指导</span></div>
+      <div><b>器材</b><span>佳能 70D / 索尼 ZVE10M2</span></div>
+      <div><b>后期</b><span>含调色，不修脸，拒绝过度修图</span></div>
+      <div><b>时效</b><span>当天 / 次日快速返图</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><i class="bar"></i><h2>例图</h2></div>
+    <div class="gallery" id="gallery"></div>
+    <p class="hint">左右滑动或直接点开看大图；成片默认允许摄影师宣发，介意的请提前说明。</p>
+  </section>
+
+  <section id="order">
+    <div class="sec-head"><i class="bar"></i><h2>下单 / 预约</h2></div>
+    <div class="card">
+      <form class="form" id="form">
+        <div class="row2">
+          <div class="field"><label for="name">怎么称呼你</label><input id="name" name="name" placeholder="CN / 昵称" required></div>
+          <div class="field"><label for="contact">联系方式</label><input id="contact" name="contact" placeholder="QQ / 微信" required></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="type">拍摄类型</label>
+            <select id="type" name="type">
+              <option>外景（75 元 / 小时）</option>
+              <option>场照 · 四动作（45 元）</option>
+              <option>场照 · 八动作（70 元）</option>
+            </select>
+          </div>
+          <div class="field"><label for="date">想约的时间</label><input id="date" name="date" type="date"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="city">城市 / 场地</label><input id="city" name="city" placeholder="例：杭州 · 某商场"></div>
+          <div class="field"><label for="role">角色 / 作品</label><input id="role" name="role" placeholder="出什么角色"></div>
+        </div>
+        <div class="field"><label for="note">想拍成什么样</label><textarea id="note" name="note" placeholder="参考构图、气氛、要几个动作、有没有时间限制…"></textarea></div>
+        <p class="hint">提交后我会收到，24 小时内回你档期和定金。</p>
+        <button class="primary" type="submit">提交预约</button>
+        <div class="ok" id="ok">收到啦，我会尽快回你档期。</div>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><i class="bar"></i><h2>扫码找我</h2></div>
+    <div class="qr">
+      <div><div class="box" style="padding:0;overflow:hidden"><img src="images/wechat-qr.jpg" alt="微信二维码" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div><p>微信扫码加我 · 备注来意 · 价格不刀</p></div>
+      <div><div class="box" style="padding:0;overflow:hidden"><img src="images/qq-qr.jpg" alt="QQ 二维码" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div><p>QQ 扫码加我 · 备注来意 · 价格不刀</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><i class="bar"></i><h2>注意事项</h2></div>
+    <ol class="notes">
+      <li>全定预约，临时取消可退。</li>
+      <li>不负责妆造、后勤。</li>
+      <li>拍摄以角色尊重为前提。</li>
+      <li>成片默认允许摄影师宣发，介意请提前说明。</li>
+    </ol>
+  </section>
+
+  <a class="cta" href="#order">有意向直接下单 · 价格不刀</a>
+
+  <footer>© 摄影约拍 · 本站示例版</footer>
+</div>
+
+<script>
+  // 例图
+  const SHOTS = Array.from({length: 12}, (_, i) => 'images/web/' + String(i + 1).padStart(2, '0') + '.jpg');
+  const THUMBS = SHOTS.map(p => p.replace('images/web/', 'images/thumb/'));
+  const gallery = document.getElementById('gallery');
+  THUMBS.forEach((src, i) => {
+    const d = document.createElement('button');
+    d.className = 'shot';
+    d.type = 'button';
+    const img = new Image();
+    img.src = src;
+    img.loading = 'lazy';
+    img.alt = '例图 ' + (i + 1);
+    d.appendChild(img);
+    d.addEventListener('click', () => openLightbox(i));
+    gallery.appendChild(d);
+  });
+
+  // 点开放大：同页翻看，左右可切换
+  let lbIndex = 0;
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = `
+    <button class="lb-close" type="button" aria-label="关闭">×</button>
+    <button class="lb-prev" type="button" aria-label="上一张">‹</button>
+    <img class="lb-img" alt="">
+    <button class="lb-next" type="button" aria-label="下一张">›</button>
+    <div class="lb-count"></div>`;
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector('.lb-img');
+  const lbCount = lb.querySelector('.lb-count');
+
+  function showLb() {
+    lbImg.src = SHOTS[lbIndex];
+    lbCount.textContent = (lbIndex + 1) + ' / ' + SHOTS.length;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function openLightbox(i) { lbIndex = i; showLb(); }
+  function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+  function step(d) { lbIndex = (lbIndex + d + SHOTS.length) % SHOTS.length; showLb(); }
+
+  lb.querySelector('.lb-close').addEventListener('click', closeLb);
+  lb.querySelector('.lb-prev').addEventListener('click', () => step(-1));
+  lb.querySelector('.lb-next').addEventListener('click', () => step(1));
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = Object.fromEntries(fd.entries());
+    try {
+      const r = await fetch('/api/order', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error('bad status');
+      document.getElementById('ok').style.display = 'block';
+      e.target.reset();
+    } catch (err) {
+      // 本地文件直接打开时没有后端：退化成复制
+      const text = Object.entries(data).map(([k, v]) => k + '：' + v).join('\n');
+      await navigator.clipboard.writeText(text).catch(() => {});
+      const ok = document.getElementById('ok');
+      ok.textContent = '没连上后端，内容已复制，直接发我 QQ 也行。';
+      ok.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
