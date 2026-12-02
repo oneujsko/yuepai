@@ -85,7 +85,8 @@
   }
   .shot.wide{grid-column:span 2;aspect-ratio:3/2}
   @media (max-width:560px){.shot.wide{grid-column:span 2}}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease,opacity .35s ease;opacity:0}
+  .shot img.on{opacity:1}
   .shot:hover img{transform:scale(1.04)}
   .shot span{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -98,8 +99,18 @@
     background:rgba(4,6,10,.94);backdrop-filter:blur(6px);
     align-items:center;justify-content:center;
   }
-  .lightbox.open{display:flex}
-  .lb-img{max-width:92vw;max-height:88vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lightbox.open{display:flex;animation:lbIn .18s ease-out}
+  @keyframes lbIn{from{opacity:0}to{opacity:1}}
+  .lb-stage{position:relative;display:flex;align-items:center;justify-content:center;max-width:92vw;max-height:88vh}
+  .lb-thumb,.lb-img{
+    max-width:92vw;max-height:88vh;border-radius:8px;display:block;
+  }
+  .lb-thumb{position:absolute;filter:blur(6px);transform:scale(.995);opacity:.9;transition:opacity .2s ease}
+  .lb-img{
+    position:relative;opacity:0;transition:opacity .22s ease;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+  }
+  .lb-img.ready{opacity:1}
   .lb-close,.lb-prev,.lb-next{
     position:absolute;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
     color:#fff;border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1;cursor:pointer;
@@ -297,6 +308,8 @@
     img.loading = 'lazy';
     img.decoding = 'async';
     img.alt = '例图 ' + (i + 1);
+    img.addEventListener('load', () => img.classList.add('on'));
+    if (img.complete && img.naturalWidth) img.classList.add('on');
     d.appendChild(img);
     d.addEventListener('click', () => openLightbox(i));
     gallery.appendChild(d);
@@ -309,18 +322,53 @@
   lb.innerHTML = `
     <button class="lb-close" type="button" aria-label="关闭">×</button>
     <button class="lb-prev" type="button" aria-label="上一张">‹</button>
-    <img class="lb-img" alt="">
+    <div class="lb-stage">
+      <img class="lb-thumb" alt="" aria-hidden="true">
+      <img class="lb-img" alt="">
+    </div>
     <button class="lb-next" type="button" aria-label="下一张">›</button>
     <div class="lb-count"></div>`;
   document.body.appendChild(lb);
   const lbImg = lb.querySelector('.lb-img');
+  const lbThumb = lb.querySelector('.lb-thumb');
   const lbCount = lb.querySelector('.lb-count');
+  let lbToken = 0;
+  const warm = new Map();
+  function preload(i) {
+    const k = (i + SHOTS.length) % SHOTS.length;
+    if (warm.has(k)) return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = SHOTS[k];
+    warm.set(k, im);
+  }
 
   function showLb() {
-    lbImg.src = SHOTS[lbIndex];
+    const token = ++lbToken;
+    lbThumb.src = THUMBS[lbIndex];
+    lbThumb.style.opacity = '.9';
     lbCount.textContent = (lbIndex + 1) + ' / ' + SHOTS.length;
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
+    lbImg.classList.remove('ready');
+
+    const big = warm.get(lbIndex) || new Image();
+    big.decoding = 'async';
+    const swap = () => {
+      if (token !== lbToken) return;
+      lbImg.src = SHOTS[lbIndex];
+      lbImg.classList.add('ready');
+      lbThumb.style.opacity = '0';
+      preload(lbIndex + 1);
+      preload(lbIndex + 2);
+      preload(lbIndex - 1);
+    };
+    if (big.complete && big.naturalWidth) swap();
+    else {
+      big.onload = swap;
+      big.src = SHOTS[lbIndex];
+      warm.set(lbIndex, big);
+    }
   }
   function openLightbox(i) { lbIndex = i; showLb(); }
   function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
