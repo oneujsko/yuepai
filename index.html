@@ -108,13 +108,8 @@
   }
   .lightbox.open{display:flex;animation:lbIn .18s ease-out}
   @keyframes lbIn{from{opacity:0}to{opacity:1}}
-  /* 打开时卡片弹一下 */
-  .lightbox.open .lb-stage{animation:lbPop .38s cubic-bezier(.18,.9,.24,1) both}
-  @keyframes lbPop{
-    0%{opacity:0;transform:scale(.8)}
-    60%{opacity:1;transform:scale(1.035)}
-    100%{opacity:1;transform:scale(1)}
-  }
+  /* 打开时从缩略图位置放大到全屏（FLIP，JS 里跑） */
+  .lb-stage.fly{animation:none}
   /* 翻页时新图从一侧推进来 */
   .lb-stage.swl{animation:lbSwL .28s ease-out both}
   @keyframes lbSwL{from{opacity:.15;transform:translateX(30px) scale(.97)}to{opacity:1;transform:none}}
@@ -333,7 +328,7 @@
     img.addEventListener('load', () => img.classList.add('on'));
     if (img.complete && img.naturalWidth) img.classList.add('on');
     d.appendChild(img);
-    d.addEventListener('click', () => openLightbox(i));
+    d.addEventListener('click', () => openLightbox(i, d));
     gallery.appendChild(d);
   });
 
@@ -394,7 +389,26 @@
       warm.set(lbIndex, big);
     }
   }
-  function openLightbox(i) { lbIndex = i; showLb(); }
+  function openLightbox(i, el) {
+    lbIndex = i;
+    showLb();
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !lbStage.animate) return;
+    // 从被点的缩略图飞出来
+    requestAnimationFrame(() => {
+      const from = el.getBoundingClientRect();
+      const to = lbStage.getBoundingClientRect();
+      if (!to.width || !from.width) return;
+      const sc = Math.max(from.width / to.width, from.height / to.height);
+      const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+      const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+      lbStage.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0.35, filter: 'brightness(1.15)' },
+        { transform: 'none', opacity: 1, filter: 'brightness(1)' }
+      ], { duration: 420, easing: 'cubic-bezier(.22,.9,.26,1)' });
+    });
+  }
   function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; lbStage.className = 'lb-stage'; }
   function step(d) {
     lbIndex = (lbIndex + d + SHOTS.length) % SHOTS.length;
