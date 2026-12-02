@@ -505,5 +505,25 @@
   });
   document.getElementById('btnCard').addEventListener('click', makeCard);
 </script>
-</body>
+<script>window.__PAGE_V='v5';</script>
+<script>
+// 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
+(function () {
+  var V = window.__PAGE_V || 'v1';
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.v || d.v === V) return;
+        var key = 'upd-' + d.v;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+        var u = new URL(location.href);
+        u.searchParams.set('v', d.v);
+        location.replace(u.toString());
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script></body>
 </html>
