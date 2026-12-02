@@ -245,6 +245,7 @@
       <div class="share-btns">
         <button class="sbtn main" id="btnShare" type="button">分享这个页面</button>
         <button class="sbtn" id="btnCopy" type="button">复制链接</button>
+        <button class="sbtn" id="btnCard" type="button">生成分享图（连图带链接发）</button>
         <p class="hint" style="margin:2px 0 0">发到群里或私聊时，会带标题和封面图，点开就是这一页。</p>
       </div>
       <div class="qr-mini">
@@ -366,6 +367,105 @@
       toast('链接已复制，去 QQ 粘贴就能带走封面');
     }
   });
+
+  // 生成一张像「链接窗口」的分享图：白卡 + 缩略图 + 标题 + 简介 + 网址
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    let line = '';
+    let lines = 0;
+    for (const ch of text) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y + lines * lineH);
+        lines++;
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line) { ctx.fillText(line, x, y + lines * lineH); lines++; }
+    return lines;
+  }
+  async function makeCard() {
+    toast('正在生成…');
+    const W = 900, H = 350, PAD = 34, TH = 150;
+    const c = document.createElement('canvas');
+    c.width = W * 2; c.height = H * 2;
+    const x = c.getContext('2d');
+    x.scale(2, 2);
+
+    // 底：浅灰，卡：白
+    x.fillStyle = '#eef1f6'; x.fillRect(0, 0, W, H);
+    x.save();
+    x.shadowColor = 'rgba(20,28,45,.16)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
+    x.fillStyle = '#ffffff'; rr(x, 40, 40, W - 80, H - 80, 20); x.fill();
+    x.restore();
+
+    const cx = 40, cy = 40, cw = W - 80, ch = H - 80;
+    // 缩略图
+    const img = new Image();
+    img.src = 'images/cover.jpg';
+    try { await img.decode(); } catch (e) {}
+    if (img.width) {
+      x.save();
+      rr(x, cx + PAD, cy + PAD, TH, TH, 14); x.clip();
+      const s = Math.max(TH / img.width, TH / img.height);
+      const iw = img.width * s, ih = img.height * s;
+      x.drawImage(img, cx + PAD + (TH - iw) / 2, cy + PAD + (TH - ih) / 2, iw, ih);
+      x.restore();
+    } else {
+      x.fillStyle = '#dfe4ef'; rr(x, cx + PAD, cy + PAD, TH, TH, 14); x.fill();
+    }
+
+    const tx = cx + PAD + TH + 26;
+    const tw = cw - (tx - cx) - PAD;
+    const fontCN = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+
+    // 标题
+    x.fillStyle = '#12161f';
+    x.font = '600 30px ' + fontCN;
+    x.textBaseline = 'top';
+    x.fillText('摄影约拍 · cos场照 / 外景', tx, cy + PAD + 4, tw);
+
+    // 简介
+    x.fillStyle = '#6b7488';
+    x.font = '18px ' + fontCN;
+    const desc = '场照 / 外景 · 客片示例。价目、档期、注意事项和联系方式都在页里。';
+    const lines = wrapText(x, desc, tx, cy + PAD + 56, tw, 28);
+    if (lines > 2) { /* 不裁也行 */ }
+
+    // 网址
+    x.fillStyle = '#9aa3b6';
+    x.font = '16px ' + fontCN;
+    x.fillText('oneujsko.github.io/yuepai/', tx, cy + ch - PAD - 24);
+
+    // 角标
+    x.fillStyle = '#c3cad9';
+    x.font = '13px ' + fontCN;
+    x.textAlign = 'right';
+    x.fillText('扫不开就复制链接', cx + cw - PAD, cy + ch - PAD - 20);
+    x.textAlign = 'left';
+
+    c.toBlob(function (blob) {
+      if (!blob) { toast('生成失败'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '摄影约拍-分享卡.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('图已生成，保存后连链接一起发');
+    }, 'image/png');
+  }
+  document.getElementById('btnCard').addEventListener('click', makeCard);
 </script>
 </body>
 </html>
