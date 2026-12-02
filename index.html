@@ -486,7 +486,10 @@
     }
 
     const tx = cx + PAD + TH + 26;
-    const tw = cw - (tx - cx) - PAD;
+    const QRS = 112;                 // 右侧二维码边长
+    const QRX = cx + cw - PAD - QRS; // 二维码左上角
+    const QRY = cy + (ch - QRS) / 2 - 10;
+    const tw = QRX - 24 - tx;
     const fontCN = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 
     // 标题
@@ -511,7 +514,29 @@
     x.fillStyle = '#c3cad9';
     x.font = '13px ' + fontCN;
     x.textAlign = 'right';
-    x.fillText('扫不开就复制链接', cx + cw - PAD, cy + ch - PAD - 20);
+    x.fillText('扫不开就复制链接', QRX - 24, cy + ch - PAD - 26);
+    x.textAlign = 'left';
+
+    // 右侧二维码（页面地址，扫了就直接打开）
+    const qr = new Image();
+    qr.src = 'images/share-qr.png';
+    try { await qr.decode(); } catch (e) {}
+    x.save();
+    x.fillStyle = '#ffffff';
+    x.strokeStyle = '#e3e8f2';
+    x.lineWidth = 1;
+    rr(x, QRX - 5, QRY - 5, QRS + 10, QRS + 10, 10);
+    x.fill(); x.stroke();
+    x.restore();
+    if (qr.width) {
+      x.drawImage(qr, QRX, QRY, QRS, QRS);
+    } else {
+      x.fillStyle = '#dfe4ef'; rr(x, QRX, QRY, QRS, QRS, 8); x.fill();
+    }
+    x.fillStyle = '#8d96ab';
+    x.font = '13px ' + fontCN;
+    x.textAlign = 'center';
+    x.fillText('扫码打开', QRX + QRS / 2, QRY + QRS + 14);
     x.textAlign = 'left';
 
     c.toBlob(function (blob) {
