@@ -292,7 +292,7 @@
       <div class="share-btns">
         <button class="sbtn main" id="btnShare" type="button">分享这个页面</button>
         <button class="sbtn" id="btnCopy" type="button">复制链接</button>
-        <button class="sbtn" id="btnCard" type="button">生成分享图（连图带链接发）</button>
+        <button class="sbtn" id="btnCard" type="button">分享图（长按存下来，配链接发）</button>
         <a class="sbtn" href="images/share-card.jpg" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">打开分享大图 · 长按保存</a>
         <p class="hint" style="margin:2px 0 0">链接卡片指望不上了，用这张图打底：长按存下来，配链接一起发；别人收到图也能直接转。</p>
       </div>
@@ -322,7 +322,7 @@
   <img id="cardImg" alt="分享图" style="width:100%;max-width:520px;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)">
   <p style="color:#e7ecf6;font-size:14px;margin:0;text-align:center;line-height:1.6">长按图片 → 保存 / 直接转给朋友</p>
   <div style="display:flex;gap:10px">
-    <a id="cardDl" href="#" download="摄影约拍-分享卡.png" class="sbtn main" style="text-decoration:none;display:inline-block">保存图片</a>
+    <a id="cardDl" href="#" download="摄影约拍-分享卡.jpg" class="sbtn main" style="text-decoration:none;display:inline-block">保存图片</a>
     <button class="sbtn" id="cardClose" type="button">关闭</button>
   </div>
 </div>
@@ -489,125 +489,13 @@
     }
   });
 
-  // 生成一张像「链接窗口」的分享图：白卡 + 缩略图 + 标题 + 简介 + 网址
-  function rr(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function wrapText(ctx, text, x, y, maxW, lineH) {
-    let line = '';
-    let lines = 0;
-    for (const ch of text) {
-      const test = line + ch;
-      if (ctx.measureText(test).width > maxW && line) {
-        ctx.fillText(line, x, y + lines * lineH);
-        lines++;
-        line = ch;
-      } else {
-        line = test;
-      }
-    }
-    if (line) { ctx.fillText(line, x, y + lines * lineH); lines++; }
-    return lines;
-  }
-  async function makeCard() {
-    toast('正在生成…');
-    const W = 900, H = 350, PAD = 34, TH = 150;
-    const c = document.createElement('canvas');
-    c.width = W * 2; c.height = H * 2;
-    const x = c.getContext('2d');
-    x.scale(2, 2);
-
-    // 底：浅灰，卡：白
-    x.fillStyle = '#eef1f6'; x.fillRect(0, 0, W, H);
-    x.save();
-    x.shadowColor = 'rgba(20,28,45,.16)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
-    x.fillStyle = '#ffffff'; rr(x, 40, 40, W - 80, H - 80, 20); x.fill();
-    x.restore();
-
-    const cx = 40, cy = 40, cw = W - 80, ch = H - 80;
-    // 缩略图
-    const img = new Image();
-    img.src = 'images/cover.jpg';
-    try { await img.decode(); } catch (e) {}
-    if (img.width) {
-      x.save();
-      rr(x, cx + PAD, cy + PAD, TH, TH, 14); x.clip();
-      const s = Math.max(TH / img.width, TH / img.height);
-      const iw = img.width * s, ih = img.height * s;
-      x.drawImage(img, cx + PAD + (TH - iw) / 2, cy + PAD + (TH - ih) / 2, iw, ih);
-      x.restore();
-    } else {
-      x.fillStyle = '#dfe4ef'; rr(x, cx + PAD, cy + PAD, TH, TH, 14); x.fill();
-    }
-
-    const tx = cx + PAD + TH + 26;
-    const QRS = 112;                 // 右侧二维码边长
-    const QRX = cx + cw - PAD - QRS; // 二维码左上角
-    const QRY = cy + (ch - QRS) / 2 - 10;
-    const tw = QRX - 24 - tx;
-    const fontCN = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-
-    // 标题
-    x.fillStyle = '#12161f';
-    x.font = '600 30px ' + fontCN;
-    x.textBaseline = 'top';
-    x.fillText('摄影约拍 · cos场照 / 外景', tx, cy + PAD + 4, tw);
-
-    // 简介
-    x.fillStyle = '#6b7488';
-    x.font = '18px ' + fontCN;
-    const desc = '场照 / 外景 · 客片示例。价目、档期、注意事项和联系方式都在页里。';
-    const lines = wrapText(x, desc, tx, cy + PAD + 56, tw, 28);
-    if (lines > 2) { /* 不裁也行 */ }
-
-    // 网址
-    x.fillStyle = '#9aa3b6';
-    x.font = '16px ' + fontCN;
-    x.fillText('oneujsko.github.io/yuepai/', tx, cy + ch - PAD - 24);
-
-    // 角标
-    x.fillStyle = '#c3cad9';
-    x.font = '13px ' + fontCN;
-    x.textAlign = 'right';
-    x.fillText('扫不开就复制链接', QRX - 24, cy + ch - PAD - 26);
-    x.textAlign = 'left';
-
-    // 右侧二维码（页面地址，扫了就直接打开）
-    const qr = new Image();
-    qr.src = 'images/share-qr.png';
-    try { await qr.decode(); } catch (e) {}
-    x.save();
-    x.fillStyle = '#ffffff';
-    x.strokeStyle = '#e3e8f2';
-    x.lineWidth = 1;
-    rr(x, QRX - 5, QRY - 5, QRS + 10, QRS + 10, 10);
-    x.fill(); x.stroke();
-    x.restore();
-    if (qr.width) {
-      x.drawImage(qr, QRX, QRY, QRS, QRS);
-    } else {
-      x.fillStyle = '#dfe4ef'; rr(x, QRX, QRY, QRS, QRS, 8); x.fill();
-    }
-    x.fillStyle = '#8d96ab';
-    x.font = '13px ' + fontCN;
-    x.textAlign = 'center';
-    x.fillText('扫码打开', QRX + QRS / 2, QRY + QRS + 14);
-    x.textAlign = 'left';
-
-    c.toBlob(function (blob) {
-      if (!blob) { toast('生成失败'); return; }
-      const url = URL.createObjectURL(blob);
-      document.getElementById('cardImg').src = url;
-      document.getElementById('cardDl').href = url;
-      document.getElementById('cardModal').style.display = 'flex';
-      toast('长按这张图就能存');
-    }, 'image/png');
+  // 分享图：直接用页面上的静态大图（长按能存；canvas 生成的 blob 在 QQ 浏览器里存不下来）
+  function makeCard() {
+    const src = 'images/share-card-h.jpg';
+    document.getElementById('cardImg').src = src;
+    document.getElementById('cardDl').href = src;
+    document.getElementById('cardModal').style.display = 'flex';
+    toast('长按这张图就能存');
   }
   document.getElementById('cardClose').addEventListener('click', function () {
     document.getElementById('cardModal').style.display = 'none';
