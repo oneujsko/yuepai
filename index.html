@@ -270,6 +270,15 @@
   <footer>© 摄影约拍 · 本站示例版</footer>
 </div>
 
+<div id="cardModal" style="display:none;position:fixed;inset:0;background:rgba(10,14,22,.86);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px">
+  <img id="cardImg" alt="分享图" style="width:100%;max-width:520px;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5)">
+  <p style="color:#e7ecf6;font-size:14px;margin:0;text-align:center;line-height:1.6">长按图片 → 保存 / 直接转给朋友</p>
+  <div style="display:flex;gap:10px">
+    <a id="cardDl" href="#" download="摄影约拍-分享卡.png" class="sbtn main" style="text-decoration:none;display:inline-block">保存图片</a>
+    <button class="sbtn" id="cardClose" type="button">关闭</button>
+  </div>
+</div>
+
 <script>
   // 例图
   const SHOTS = Array.from({length: 21}, (_, i) => 'images/web/' + String(i + 1).padStart(2, '0') + '.jpg');
@@ -456,15 +465,19 @@
 
     c.toBlob(function (blob) {
       if (!blob) { toast('生成失败'); return; }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = '摄影约拍-分享卡.png';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('图已生成，保存后连链接一起发');
+      const url = URL.createObjectURL(blob);
+      document.getElementById('cardImg').src = url;
+      document.getElementById('cardDl').href = url;
+      document.getElementById('cardModal').style.display = 'flex';
+      toast('长按这张图就能存');
     }, 'image/png');
   }
+  document.getElementById('cardClose').addEventListener('click', function () {
+    document.getElementById('cardModal').style.display = 'none';
+  });
+  document.getElementById('cardModal').addEventListener('click', function (e) {
+    if (e.target === this) this.style.display = 'none';
+  });
   document.getElementById('btnCard').addEventListener('click', makeCard);
 </script>
 </body>
