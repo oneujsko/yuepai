@@ -150,6 +150,30 @@
     border:1px solid #2a3550;color:#fff;font-weight:600;letter-spacing:1px;
   }
   footer{margin-top:22px;text-align:center;color:#4c556e;font-size:12px}
+
+  /* 转发区 */
+  .share{display:flex;gap:16px;align-items:center}
+  .share-btns{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .sbtn{
+    appearance:none;border:1px solid #2a3550;background:#171b24;color:var(--text);
+    border-radius:10px;padding:12px 14px;font-size:14px;font-family:inherit;cursor:pointer;
+    transition:border-color .2s ease,background .2s ease;
+  }
+  .sbtn:hover{border-color:#3a4c72;background:#1c2230}
+  .sbtn.main{background:linear-gradient(135deg,#2b4a7a,#1d2d4a);border-color:#3a5a8c;color:#fff;font-weight:600}
+  .qr-mini{flex:0 0 104px;text-align:center}
+  .qr-mini img{width:104px;height:104px;border-radius:10px;background:#fff;padding:5px;display:block}
+  .qr-mini p{margin:6px 0 0;font-size:11px;color:var(--muted)}
+  @media (max-width:560px){
+    .share{flex-direction:column-reverse;align-items:stretch}
+    .qr-mini{flex:none;margin:0 auto}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:38px;transform:translate(-50%,14px);
+    background:#e9ecf3;color:#11141c;font-size:13px;padding:9px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:80;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -212,6 +236,21 @@
     <div class="qr">
       <div><div class="box" style="padding:0;overflow:hidden"><img src="images/wechat-qr.jpg" alt="微信二维码" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div><p>微信扫码加我 · 备注来意 · 价格不刀</p></div>
       <div><div class="box" style="padding:0;overflow:hidden"><img src="images/qq-qr.jpg" alt="QQ 二维码" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div><p>QQ 扫码加我 · 备注来意 · 价格不刀</p></div>
+    </div>
+  </section>
+
+  <section id="share">
+    <div class="sec-head"><i class="bar"></i><h2>转发给朋友</h2></div>
+    <div class="card share">
+      <div class="share-btns">
+        <button class="sbtn main" id="btnShare" type="button">分享这个页面</button>
+        <button class="sbtn" id="btnCopy" type="button">复制链接</button>
+        <p class="hint" style="margin:2px 0 0">发到群里或私聊时，会带标题和封面图，点开就是这一页。</p>
+      </div>
+      <div class="qr-mini">
+        <img src="images/share-qr.png" alt="页面二维码">
+        <p>扫一扫直接打开</p>
+      </div>
     </div>
   </section>
 
@@ -283,6 +322,49 @@
     if (e.key === 'Escape') closeLb();
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
+  });
+
+  // 转发
+  const SITE_URL = 'https://oneujsko.github.io/yuepai/';
+  const SITE_TITLE = '摄影约拍 · cos场照 / 外景';
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  document.body.appendChild(toastEl);
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
+  }
+  function copyUrl() {
+    const url = SITE_URL;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(() => toast('链接已复制，去 QQ 粘贴吧'), fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('链接已复制，去 QQ 粘贴吧'); }
+      catch (e) { toast('复制失败，手动选：' + url); }
+      document.body.removeChild(ta);
+    }
+  }
+  document.getElementById('btnCopy').addEventListener('click', copyUrl);
+  document.getElementById('btnShare').addEventListener('click', () => {
+    const data = { title: SITE_TITLE, text: 'cos 场照 / 外景约拍，价目和档期都在页里', url: SITE_URL };
+    if (navigator.share) {
+      navigator.share(data).catch(() => {});
+    } else {
+      copyUrl();
+      toast('链接已复制，去 QQ 粘贴就能带走封面');
+    }
   });
 </script>
 </body>
