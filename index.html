@@ -407,9 +407,9 @@
     <div class="cn">定金预约 · 当天出图 · 价格不刀</div>
     <div class="scroll-hint">往下看 <em></em></div>
     <div class="hero-art" aria-hidden="true">
-      <img class="a1" src="images/thumb/13.jpg" alt="">
-      <img class="a2" src="images/thumb/08.jpg" alt="">
-      <img class="a3" src="images/thumb/17.jpg" alt="">
+      <img class="a1" data-thumb="13" alt="">
+      <img class="a2" data-thumb="08" alt="">
+      <img class="a3" data-thumb="17" alt="">
     </div>
   </header>
 
@@ -645,8 +645,19 @@
   }, {threshold:0.4}).observe(priceCard);
 
   /* 例图 */
-  var SHOTS = Array.from({length: 21}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.jpg'; });
-  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
+  var CDN = 'https://gcore.jsdelivr.net/gh/oneujsko/yuepai@main/';
+  function setImg(el, rel){
+    if (!rel) return;
+    el.onerror = function(){
+      if (el.src.indexOf('gcore.jsdelivr.net') >= 0) { el.onerror = null; el.src = rel; }
+    };
+    el.src = CDN + rel;
+  }
+  var SHOTS = Array.from({length: 21}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
+  document.querySelectorAll('.hero-art img').forEach(function(im){
+    var n = im.getAttribute('data-thumb');
+    if (n) setImg(im, 'images/thumb/' + n + '.webp');
+  });
   var WIDE = new Set([15, 18, 20]);
   var gallery = document.getElementById('gallery');
   var shotEls = [];
@@ -656,7 +667,8 @@
     d.type = 'button';
     d.setAttribute('aria-label', '查看例图 ' + (i+1));
     var img = new Image();
-    img.src = src; img.loading = 'lazy'; img.decoding = 'async'; img.alt = '例图 ' + (i+1);
+    img.loading = 'lazy'; img.decoding = 'async'; img.alt = '例图 ' + (i+1);
+    setImg(img, src);
     img.addEventListener('load', function(){ img.classList.add('on'); });
     if (img.complete && img.naturalWidth) img.classList.add('on');
     var badge = document.createElement('span'); badge.className = 'num'; badge.textContent = String(i+1).padStart(2,'0');
@@ -700,11 +712,11 @@
   function preload(i){
     var k = (i + SHOTS.length) % SHOTS.length;
     if (warm.has(k)) return;
-    var im = new Image(); im.decoding = 'async'; im.src = SHOTS[k]; warm.set(k, im);
+    var im = new Image(); im.decoding = 'async'; setImg(im, SHOTS[k]); warm.set(k, im);
   }
   function showLb(){
     var token = ++lbToken;
-    lbThumb.src = THUMBS[lbIndex];
+    setImg(lbThumb, THUMBS[lbIndex]);
     lbThumb.style.opacity = '.9';
     lbCount.textContent = (lbIndex+1) + ' / ' + SHOTS.length;
     lb.classList.add('open');
@@ -714,13 +726,13 @@
     big.decoding = 'async';
     function swap(){
       if (token !== lbToken) return;
-      lbImg.src = SHOTS[lbIndex];
+      setImg(lbImg, SHOTS[lbIndex]);
       lbImg.classList.add('ready');
       lbThumb.style.opacity = '0';
       preload(lbIndex+1); preload(lbIndex+2); preload(lbIndex-1);
     }
     if (big.complete && big.naturalWidth) swap();
-    else { big.onload = swap; big.src = SHOTS[lbIndex]; warm.set(lbIndex, big); }
+    else { big.onload = swap; setImg(big, SHOTS[lbIndex]); warm.set(lbIndex, big); }
   }
   function openLightbox(i, el){
     lbIndex = i; showLb();
@@ -808,7 +820,7 @@
   document.getElementById('btnCard').addEventListener('click', makeCard);
 })();
 </script>
-<script>window.__PAGE_V='v7';</script>
+<script>window.__PAGE_V='v8';</script>
 <script>
 // 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
 (function () {
