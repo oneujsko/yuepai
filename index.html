@@ -75,6 +75,39 @@
     position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.018;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+  /* 飘浮微光点 */
+  .dust{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .dust i{position:absolute;bottom:-10vh;border-radius:50%;background:#bfe0ff;
+    box-shadow:0 0 8px rgba(160,205,255,.85);opacity:0;animation:rise linear infinite}
+  @keyframes rise{
+    0%{transform:translate3d(0,0,0);opacity:0}
+    12%{opacity:.55}
+    80%{opacity:.35}
+    100%{transform:translate3d(var(--dx,20px),-115vh,0);opacity:0}
+  }
+
+  /* 开屏 */
+  #intro{
+    position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(900px 600px at 50% 40%,#111a2e 0%,#06080e 70%);
+    transition:transform .9s cubic-bezier(.7,0,.3,1),opacity .7s ease;
+  }
+  #intro.done{transform:translateY(-100%);opacity:.0}
+  #intro .ibrand{display:flex;gap:2px;font-size:clamp(38px,11vw,58px);font-weight:800;letter-spacing:4px}
+  #intro .ibrand span{
+    display:inline-block;opacity:0;transform:translateY(24px);
+    background:linear-gradient(175deg,#fff,#a9c8ff);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:iIn .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.07s + .1s)}
+  @keyframes iIn{to{opacity:1;transform:none}}
+  #intro .isub{margin-top:12px;font-size:12px;letter-spacing:5px;color:#7f8aa5;
+    opacity:0;animation:iIn .8s .5s cubic-bezier(.2,.8,.2,1) forwards}
+  #intro .iline{margin-top:26px;width:150px;height:1px;background:rgba(255,255,255,.1);overflow:hidden;border-radius:2px}
+  #intro .iline i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cc4ff,#a78bff);
+    animation:load 1.15s cubic-bezier(.5,0,.2,1) .25s forwards}
+  @keyframes load{to{width:100%}}
+  #intro .iskip{position:absolute;bottom:34px;font-size:11px;letter-spacing:3px;color:#4a5470;opacity:0;animation:iIn .8s .9s forwards}
+  body.intro-lock{overflow:hidden}
 
   /* ---------- 顶栏 ---------- */
   .topbar{
@@ -303,6 +336,10 @@
   .lightbox{position:fixed;inset:0;z-index:50;display:none;background:rgba(3,5,9,.94);
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center}
   .lightbox.open{display:flex;animation:lbIn .2s ease-out}
+  .lb-flash{position:fixed;inset:0;z-index:49;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),rgba(150,195,255,.12) 42%,transparent 72%)}
+  .lb-flash.on{animation:flash .45s ease-out}
+  @keyframes flash{0%{opacity:0}16%{opacity:.6}100%{opacity:0}}
   @keyframes lbIn{from{opacity:0}to{opacity:1}}
   .lb-stage{position:relative;display:flex;align-items:center;justify-content:center;max-width:92vw;max-height:88vh}
   .lb-stage.swl{animation:lbSwL .3s var(--ease) both}
@@ -341,11 +378,18 @@
 <div class="aurora"><i></i><i></i><i></i></div>
 <div class="grid"></div>
 <div class="noise"></div>
+<div class="dust" id="dust" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true">
+  <div class="ibrand"><span style="--i:0">摄</span><span style="--i:1">影</span><span style="--i:2">约</span><span style="--i:3">拍</span></div>
+  <div class="isub">场照 · 外景</div>
+  <div class="iline"><i></i></div>
+  <div class="iskip">点一下跳过</div>
+</div>
 <div id="glow"></div>
 <div class="progress" id="progress"></div>
 
 <div class="topbar" id="topbar">
-  <div class="brand"><b>SHUA</b> · 摄影</div>
+  <div class="brand"><b>摄影</b>约拍</div>
   <nav class="nav">
     <a href="#price">价目</a>
     <a href="#gallery-sec">例图</a>
@@ -477,6 +521,42 @@
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 开屏动画：一次会话看一次，点一下就跳过 */
+  var intro = document.getElementById('intro');
+  try {
+    if (reduce || sessionStorage.getItem('intro-seen')) {
+      intro.style.display = 'none';
+    } else {
+      document.body.classList.add('intro-lock');
+      var unlock = function(){
+        if (intro.classList.contains('done')) return;
+        intro.classList.add('done');
+        try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+        document.body.classList.remove('intro-lock');
+        setTimeout(function(){ intro.style.display = 'none'; }, 1000);
+      };
+      intro.addEventListener('click', unlock);
+      setTimeout(unlock, 1650);
+    }
+  } catch (e) { intro.style.display = 'none'; }
+
+  /* 背景飘浮光点 */
+  var dust = document.getElementById('dust');
+  if (!reduce && dust) {
+    for (var i = 0; i < 16; i++) {
+      var d = document.createElement('i');
+      var size = 1 + Math.random() * 2.4;
+      d.style.left = (Math.random() * 100).toFixed(2) + '%';
+      d.style.width = size.toFixed(1) + 'px';
+      d.style.height = size.toFixed(1) + 'px';
+      d.style.animationDuration = (16 + Math.random() * 18).toFixed(1) + 's';
+      d.style.animationDelay = (-Math.random() * 30).toFixed(1) + 's';
+      d.style.setProperty('--dx', (Math.random() * 90 - 45).toFixed(0) + 'px');
+      d.style.opacity = 0;
+      dust.appendChild(d);
+    }
+  }
 
   /* 标题逐字 */
   document.querySelectorAll('#heroTitle .ch').forEach(function(el,i){ el.style.setProperty('--i', i); });
@@ -644,6 +724,10 @@
   }
   function openLightbox(i, el){
     lbIndex = i; showLb();
+    var flash = document.createElement('div');
+    flash.className = 'lb-flash on';
+    document.body.appendChild(flash);
+    setTimeout(function(){ flash.remove(); }, 500);
     if (!el || reduce || !lbStage.animate) return;
     requestAnimationFrame(function(){
       var from = el.getBoundingClientRect(), to = lbStage.getBoundingClientRect();
@@ -724,7 +808,7 @@
   document.getElementById('btnCard').addEventListener('click', makeCard);
 })();
 </script>
-<script>window.__PAGE_V='v6';</script>
+<script>window.__PAGE_V='v7';</script>
 <script>
 // 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
 (function () {
