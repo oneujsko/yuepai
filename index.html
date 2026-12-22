@@ -653,12 +653,12 @@
     };
     el.src = CDN + rel;
   }
-  var SHOTS = Array.from({length: 21}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
+  var SHOTS = Array.from({length: 23}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
   document.querySelectorAll('.hero-art img').forEach(function(im){
     var n = im.getAttribute('data-thumb');
     if (n) setImg(im, 'images/thumb/' + n + '.webp');
   });
-  var WIDE = new Set([15, 18, 20]);
+  var WIDE = new Set([15, 18, 20, 22]);
   var gallery = document.getElementById('gallery');
   var shotEls = [];
   THUMBS.forEach(function(src, i){
@@ -820,7 +820,7 @@
   document.getElementById('btnCard').addEventListener('click', makeCard);
 })();
 </script>
-<script>window.__PAGE_V='v9';</script>
+<script>window.__PAGE_V='v10';</script>
 <script>
 // 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
 (function () {
