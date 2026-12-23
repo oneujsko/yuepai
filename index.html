@@ -484,7 +484,7 @@
         <button class="sbtn main" id="btnShare" type="button">分享这个页面</button>
         <button class="sbtn" id="btnCopy" type="button">复制链接</button>
         <button class="sbtn" id="btnCard" type="button">分享图（长按存下来，配链接发）</button>
-        <a class="sbtn" href="images/share-card.jpg?v=12" target="_blank" rel="noopener">打开分享大图 · 长按保存</a>
+        <a class="sbtn" href="images/share-card.jpg?v=13" target="_blank" rel="noopener">打开分享大图 · 长按保存</a>
         <p class="hint" style="margin:2px 0 0">链接卡片指望不上了，用这张图打底：长按存下来，配链接一起发。</p>
       </div>
       <div class="qr-mini">
@@ -645,7 +645,7 @@
   }, {threshold:0.4}).observe(priceCard);
 
   /* 例图 */
-  var CDN = 'https://gcore.jsdelivr.net/gh/oneujsko/yuepai@main/';
+  var CDN = 'https://gcore.jsdelivr.net/gh/oneujsko/yuepai@03ef77bbd832409bf05e6ef6eb2401b542a29d01/';
   function setImg(el, rel){
     if (!rel) return;
     el.onerror = function(){
@@ -653,10 +653,10 @@
     };
     el.src = CDN + rel;
   }
-  var SHOTS = Array.from({length: 13}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp?v=12'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
+  var SHOTS = Array.from({length: 13}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp?v=13'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
   document.querySelectorAll('.hero-art img').forEach(function(im){
     var n = im.getAttribute('data-thumb');
-    if (n) setImg(im, 'images/thumb/' + n + '.webp?v=12');
+    if (n) setImg(im, 'images/thumb/' + n + '.webp?v=13');
   });
   var WIDE = new Set([10, 12]);
   var gallery = document.getElementById('gallery');
@@ -805,7 +805,7 @@
     else { copyUrl(); toast('链接已复制，去 QQ 粘贴就能带走封面'); }
   });
   function makeCard(){
-    var src = 'images/share-card-h.png?v=12';
+    var src = 'images/share-card-h.png?v=13';
     document.getElementById('cardImg').src = src;
     document.getElementById('cardDl').href = src;
     document.getElementById('cardModal').style.display = 'flex';
@@ -820,7 +820,7 @@
   document.getElementById('btnCard').addEventListener('click', makeCard);
 })();
 </script>
-<script>window.__PAGE_V='v12';</script>
+<script>window.__PAGE_V='v13';</script>
 <script>
 // 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
 (function () {
