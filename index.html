@@ -407,9 +407,9 @@
     <div class="cn">定金预约 · 当天出图 · 价格不刀</div>
     <div class="scroll-hint">往下看 <em></em></div>
     <div class="hero-art" aria-hidden="true">
-      <img class="a1" data-thumb="13" alt="">
+      <img class="a1" data-thumb="07" alt="">
       <img class="a2" data-thumb="08" alt="">
-      <img class="a3" data-thumb="17" alt="">
+      <img class="a3" data-thumb="11" alt="">
     </div>
   </header>
 
@@ -484,7 +484,7 @@
         <button class="sbtn main" id="btnShare" type="button">分享这个页面</button>
         <button class="sbtn" id="btnCopy" type="button">复制链接</button>
         <button class="sbtn" id="btnCard" type="button">分享图（长按存下来，配链接发）</button>
-        <a class="sbtn" href="images/share-card.jpg" target="_blank" rel="noopener">打开分享大图 · 长按保存</a>
+        <a class="sbtn" href="images/share-card.jpg?v=12" target="_blank" rel="noopener">打开分享大图 · 长按保存</a>
         <p class="hint" style="margin:2px 0 0">链接卡片指望不上了，用这张图打底：长按存下来，配链接一起发。</p>
       </div>
       <div class="qr-mini">
@@ -653,12 +653,12 @@
     };
     el.src = CDN + rel;
   }
-  var SHOTS = Array.from({length: 23}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
+  var SHOTS = Array.from({length: 13}, function(_, i){ return 'images/web/' + String(i+1).padStart(2,'0') + '.webp?v=12'; });  var THUMBS = SHOTS.map(function(p){ return p.replace('images/web/', 'images/thumb/'); });
   document.querySelectorAll('.hero-art img').forEach(function(im){
     var n = im.getAttribute('data-thumb');
-    if (n) setImg(im, 'images/thumb/' + n + '.webp');
+    if (n) setImg(im, 'images/thumb/' + n + '.webp?v=12');
   });
-  var WIDE = new Set([15, 18, 20, 22]);
+  var WIDE = new Set([10, 12]);
   var gallery = document.getElementById('gallery');
   var shotEls = [];
   THUMBS.forEach(function(src, i){
@@ -805,7 +805,7 @@
     else { copyUrl(); toast('链接已复制，去 QQ 粘贴就能带走封面'); }
   });
   function makeCard(){
-    var src = 'images/share-card-h.png';
+    var src = 'images/share-card-h.png?v=12';
     document.getElementById('cardImg').src = src;
     document.getElementById('cardDl').href = src;
     document.getElementById('cardModal').style.display = 'flex';
@@ -820,7 +820,7 @@
   document.getElementById('btnCard').addEventListener('click', makeCard);
 })();
 </script>
-<script>window.__PAGE_V='v11';</script>
+<script>window.__PAGE_V='v12';</script>
 <script>
 // 自动更新：仓库里的 version.json 变了就自己换成新版本，不用手动刷
 (function () {
